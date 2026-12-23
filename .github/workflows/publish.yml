@@ -1,0 +1,44 @@
+# Re-render the slides and publish them to GitHub Pages on every push to main.
+# Needs: repo Settings > Pages > Source set to "GitHub Actions".
+name: Publish slides
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # adds a manual "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read            # read the repo
+  pages: write              # publish to GitHub Pages
+  id-token: write           # prove to Pages who is deploying
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Get the files
+        uses: actions/checkout@v7
+
+      - name: Install Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.8.25   # same version as on Bella's laptop; update both together
+
+      - name: Render the slides
+        run: quarto render index.qmd
+
+      # index.html is self-contained, so it is the only file to publish
+      - name: Collect the page
+        run: mkdir _site && cp index.html _site/
+
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Publish to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
