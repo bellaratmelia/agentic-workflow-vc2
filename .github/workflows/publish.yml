@@ -1,4 +1,4 @@
-# Re-render the slides and publish them to GitHub Pages on every push to main.
+# Re-render the slides and the setup guide, and publish them to GitHub Pages on every push to main.
 # Needs: repo Settings > Pages > Source set to "GitHub Actions".
 name: Publish slides
 
@@ -30,9 +30,12 @@ jobs:
       - name: Render the slides
         run: quarto render index.qmd
 
-      # index.html is self-contained, so it is the only file to publish
-      - name: Collect the page
-        run: mkdir _site && cp index.html _site/
+      - name: Render the setup guide
+        run: quarto render setup.qmd
+
+      # Both pages are self-contained, so they are the only files to publish
+      - name: Collect the pages
+        run: mkdir _site && cp index.html setup.html _site/
 
       - name: Upload the page
         uses: actions/upload-pages-artifact@v5

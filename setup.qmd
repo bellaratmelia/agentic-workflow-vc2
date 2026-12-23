@@ -1,0 +1,369 @@
+---
+# Pre-workshop setup guide. Published next to the slides, as setup.html.
+# Colours and fonts are in setup.scss.
+#
+# BEFORE SHARING: search for "TODO" and fill in the venue and the help time.
+
+title: "Get your laptop ready"
+subtitle: "Setup guide for Agentic Workflow: Vibe Coding and Version Control, Wednesday, 17 February 2027, 4:00 to 5:30 PM"
+pagetitle: "Setup guide: Vibe Coding and Version Control"
+lang: en-GB
+format:
+  html:
+    theme: [default, setup.scss]
+    toc: true
+    toc-title: "On this page"
+    toc-depth: 2
+    code-copy: true         # adds a copy button to every command
+    code-overflow: wrap
+    embed-resources: true   # one self-contained HTML file, like the slides
+    include-before-body:
+      text: |
+        <img class="smu-logo" src="images/smu-logo.svg" alt="Singapore Management University">
+---
+
+Please finish this guide **before the workshop**, ideally a few days ahead. We'll start building straight away, so there is little time to install things in the room.
+
+::: {.callout-important title="You need a paid plan to build along"}
+Claude Code doesn't run on a free Claude account. It needs **Claude Pro**, US$20 a month plus any tax, so roughly S$30. SMU's Google/Gemini subscription doesn't cover it.
+
+Prefer **Codex**? It comes with ChatGPT. The free plan includes some Codex use, but you may hit its limit during the workshop, so ChatGPT Plus (also US$20 a month) is safer.
+
+Just want to watch? That's perfectly fine too, and you can skip this guide.
+:::
+
+## What you'll set up
+
+| | What | Why |
+|:--|:-----|:----|
+| 1 | **GitHub account** | A website that stores your work online |
+| 2 | **Git and GitHub CLI** | Git saves versions of your work; GitHub CLI connects your laptop to GitHub |
+| 3 | **Your name and login** | So Git and GitHub know who you are |
+| 4 | **Claude Code or Codex** | The AI agent you'll build with |
+| 5 | **Python** | Runs the scripts your agent writes |
+| 6 | **The workshop folder** | Your own copy of the files, and proof that everything works |
+
+: {tbl-colwidths="[6,34,60]"}
+
+Already have one of these? Skip to the next part, but **please don't skip part 6**.
+
+### Opening the terminal
+
+The **terminal** is a window where you type instructions to your computer. You only need it for a few copy-and-paste commands.
+
+::: {.panel-tabset group="os"}
+## Windows
+
+Press the **Windows key**, type **PowerShell**, and press **Enter**.
+
+To paste: **Ctrl + V**, or right-click.
+
+## Mac
+
+Press **Cmd + Space**, type **Terminal**, and press **Enter**.
+
+To paste: **Cmd + V**.
+:::
+
+::: {.callout-tip title="Copy, don't type"}
+Every command has a copy button in its corner. One wrong character is the most common reason a command fails. Paste **one command at a time**, then press Enter.
+:::
+
+## 1. Create a GitHub account
+
+1. Go to [github.com](https://github.com/) and click **Sign up**.
+2. Sign up with Google, Apple, or your email address.
+3. Pick a username you're happy to show publicly; it becomes part of your web address.
+4. GitHub may email you a code. Type it in. Nothing after a minute? Check your spam folder.
+
+## 2. Install Git and GitHub CLI
+
+::: {.panel-tabset group="os"}
+## Windows
+
+1. Paste this into PowerShell and press Enter. It installs both tools:
+
+   ```bash
+   winget install Git.Git GitHub.cli --source winget
+   ```
+
+2. If it asks you to agree to the terms, type **Y** and press Enter. If Windows asks for permission, click **Yes**.
+3. When it's done, **close every PowerShell window**, then open a new one. A new tab isn't enough.
+
+::: {.callout-tip collapse="true" title="It didn't work? Download them instead"}
+Some managed laptops block `winget`. You can install both tools by hand:
+
+1. **Git:** go to [git-scm.com/install/windows](https://git-scm.com/install/windows) and download the **standalone installer**. Choose **x64**, unless your laptop has an ARM processor.
+2. **GitHub CLI:** go to [cli.github.com](https://cli.github.com/). Open the download menu and choose **Windows, Download MSI**.
+
+   ::: {.shot}
+   ![](images/gh-download-menu.png){width="330" fig-alt="Download menu on cli.github.com, with Windows, Download MSI circled"}
+   :::
+
+3. Open each downloaded file and click **Next**, **Install** and **Finish**; the defaults are fine.
+4. **Close every PowerShell window**, then open a new one.
+:::
+
+## Mac
+
+**Already have Homebrew?** Here's the much easier way. This installs both tools, and then you can go straight to part 3:
+
+```bash
+brew install git gh
+```
+
+Not sure? Run `brew --version`. If it says `command not found`, you don't have it. That's fine; follow the two parts below.
+
+### Git
+
+Do this a few days before the workshop, on good Wi-Fi, because it can be a big download.
+
+1. Paste this into the Terminal and press Enter:
+
+   ```bash
+   xcode-select --install
+   ```
+
+2. A box pops up. Click **Install**, agree to the terms, and wait until it says it's done.
+3. Check that it worked. You should see a version number:
+
+   ```bash
+   git --version
+   ```
+
+::: {.callout-tip collapse="true" title="Mac problems? Look here"}
+| What happens | What to do |
+|:-------------|:-----------|
+| It says the tools are **already installed** | Good news; go to step 3 |
+| No box pops up | Look behind your other windows. Still nothing? Use Apple's download page, two rows down |
+| It seems stuck | Leave it running; it can take a while |
+| It's **not available from the Software Update server** | Sign in to [Apple's download page](https://developer.apple.com/download/all/?q=command%20line%20tools) with your Apple Account. Download the newest **Command Line Tools for Xcode** that isn't a beta and suits your macOS version, then open it |
+| `git` says **invalid active developer path** | Common after a macOS update; run `xcode-select --install` again |
+| It wants an admin password you don't have | Your Mac is managed by someone else, so ask your IT team |
+
+: {tbl-colwidths="[40,60]"}
+:::
+
+### GitHub CLI
+
+1. Go to the [latest GitHub CLI release](https://github.com/cli/cli/releases/latest) and scroll down to **Assets**.
+2. Download the file that ends in **macOS_universal.pkg**, and open it.
+3. macOS may block it, because the installer isn't signed. That's expected. Go to **System Settings > Privacy & Security**, scroll down, and click **Open Anyway**.
+4. Enter your Mac password, then click **Continue** and **Install**.
+5. **Close the Terminal and open it again.**
+:::
+
+## 3. Tell Git who you are, and log in
+
+### Your name and email
+
+Git stamps every save with your name and email, and **won't save without them**. Replace the parts in quotes, but keep the quotes:
+
+```bash
+git config --global user.name "Your Name"
+```
+
+```bash
+git config --global user.email "you@example.com"
+```
+
+Nothing is printed when it works.
+
+::: {.callout-note title="Keep your email private"}
+Your workshop folder will be public, and so will the email you enter here. To hide it, go to your [GitHub email settings](https://github.com/settings/emails), turn on **Keep my email addresses private**, and use the `noreply` address shown there.
+:::
+
+### Log in to GitHub
+
+```bash
+gh auth login
+```
+
+It asks four questions. Move with the arrow keys, and press Enter to choose. The pictures show Windows; a Mac asks the same questions.
+
+1. Where do you use GitHub? Choose **GitHub.com**.
+
+   ::: {.shot}
+   ![](images/gh-login-1-account.png){fig-alt="Terminal question: Where do you use GitHub? GitHub.com is selected"}
+   :::
+
+2. What is your preferred protocol? Choose **HTTPS**.
+
+   ::: {.shot}
+   ![](images/gh-login-2-protocol.png){fig-alt="Terminal question about the preferred protocol. HTTPS is selected"}
+   :::
+
+3. Authenticate Git with your GitHub credentials? Type **Y** and press Enter.
+
+   ::: {.shot}
+   ![](images/gh-login-3-credentials.png){fig-alt="Terminal question: Authenticate Git with your GitHub credentials?"}
+   :::
+
+4. How would you like to authenticate? Choose **Login with a web browser**.
+
+   ::: {.shot}
+   ![](images/gh-login-4-browser.png){fig-alt="Terminal question about how to authenticate. Login with a web browser is selected"}
+   :::
+
+5. It shows a **one-time code**, and usually copies it for you. Note it down, then press Enter.
+
+   ::: {.shot}
+   ![](images/gh-login-5-code.png){fig-alt="Terminal showing a one-time code and the words Press Enter to open your browser"}
+   :::
+
+6. Your browser opens. Sign in to GitHub if asked, paste your code (or type it), and click **Authorize**.
+
+   ::: {.shot}
+   ![](images/gh-login-6-authorize.png){fig-alt="GitHub page titled Authorize GitHub CLI"}
+   :::
+
+7. The browser says you're all set.
+
+   ::: {.shot}
+   ![](images/gh-login-7-connected.png){fig-alt="GitHub page saying Congratulations, you're all set"}
+   :::
+
+8. Go back to the terminal. It should say **Logged in as** your username.
+
+   ::: {.shot}
+   ![](images/gh-login-8-done.png){fig-alt="Terminal showing Authentication complete and Logged in as your-username"}
+   :::
+
+::: {.callout-tip collapse="true" title="It says gh is not found, or not recognized"}
+Close every terminal window and open a new one. Still there? Install GitHub CLI again. On a Mac, check that you downloaded the `.pkg` file and not a `.zip`.
+:::
+
+## 4. Install Claude Code or Codex
+
+You only need **one**. Not sure? Choose Claude Code; it's the one shown in the demos.
+
+::: {.panel-tabset group="agent"}
+## Claude Code
+
+1. Go to [claude.com/download](https://claude.com/download), then download, install and open the **Claude desktop app**.
+2. Sign in, or create an account. If you use **Continue with Google**, a personal account is better than your SMU one.
+3. Check that you're on a paid plan, such as Pro.
+4. Click the **Code** tab at the top of the sidebar. It may show only a `</>` icon:
+
+::: {.shot}
+![](images/claude-code-tab.png){width="322" fig-alt="Top of the Claude app sidebar, with the chat and code icons circled"}
+:::
+
+If Claude asks you to upgrade when you click Code, your account isn't on a paid plan yet.
+
+## Codex
+
+1. Go to the [ChatGPT desktop app page](https://learn.chatgpt.com/docs/app), then download, install and open the app. Codex is now **inside the ChatGPT app**.
+2. Sign in with your ChatGPT account, or create one.
+3. Open the **product selector** and choose **Codex**.
+:::
+
+## 5. Install Python
+
+**Already use R?** Skip this part; R works too.
+
+::: {.panel-tabset group="os"}
+## Windows
+
+First check whether you have it:
+
+```bash
+python --version
+```
+
+A version number means you're done. If not:
+
+1. Go to [python.org/downloads](https://www.python.org/downloads/) and click **Download Python install manager**.
+2. Open the downloaded file and click **Install**.
+3. Open a **new** PowerShell window and run this. If it asks a question, the suggested answer is fine:
+
+   ```bash
+   py install default
+   ```
+
+4. Run `python --version` again. You should see a version number.
+
+## Mac
+
+The Git step usually brings Python with it, so just check. Note the **3**:
+
+```bash
+python3 --version
+```
+
+A version number means you're done. If not:
+
+1. Go to [python.org/downloads](https://www.python.org/downloads/) and click the **Download Python** button.
+2. Open the downloaded file and follow the installer; the defaults are fine.
+3. Open a **new** Terminal window and run `python3 --version` again.
+:::
+
+## 6. Get the workshop folder
+
+This is also your **main check**. If it works, then Git, GitHub and your login all work.
+
+### Make your own copy
+
+Go to your home folder:
+
+```bash
+cd ~
+```
+
+Then copy the workshop files to your GitHub account, and download them to your laptop:
+
+```bash
+gh repo create my-data-profiler --template bellaratmelia/data-profiler-template --public --clone
+```
+
+You now have a folder called **my-data-profiler** in your home folder. That's `C:\Users\<your name>` on Windows, and `/Users/<your name>` on a Mac.
+
+::: {.callout-tip collapse="true" title="It says the name already exists"}
+You've probably run the command before, so the copy is already on your GitHub. Download it with:
+
+```bash
+gh repo clone my-data-profiler
+```
+:::
+
+### Open it in your agent
+
+::: {.panel-tabset group="agent"}
+## Claude Code
+
+1. In the **Code** tab, start a new session.
+2. Near the prompt box, choose **Local**, then open the **my-data-profiler** folder.
+
+## Codex
+
+In **Codex**, open the **my-data-profiler** folder as your project.
+:::
+
+Then send this:
+
+```{.default}
+What files are in this folder? Don't change anything.
+```
+
+It should mention `PROMPTS.md` and two survey files in `data`. If it does, **your agent is ready**.
+
+## Are you ready?
+
+Part 6 worked? Then only two things are left to check:
+
+| Command | You should see |
+|:--------|:---------------|
+| `git config --get-regexp user` | Your name and your email |
+| `python --version`, or `python3 --version` on a Mac | A version number (R users can skip this) |
+
+: {tbl-colwidths="[55,45]"}
+
+All good? **You're set. See you on Wednesday!**
+
+## Stuck?
+
+<!-- TODO (Bella): fill in the venue and the help time, then delete the square brackets. Last run: The Hive, from one hour before the session. -->
+
+Come early on 17 February: I'll be at **[venue to be confirmed]** from **[time to be confirmed]** to fix setups together.
+
+You can also email **bellar@smu.edu.sg**. Please include a screenshot of the error, and say whether you use Windows or Mac.

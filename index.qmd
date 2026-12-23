@@ -31,9 +31,9 @@ format:
     controls: false
     menu: false
     pdf-max-pages-per-slide: 1
-    code-copy: true
+    code-copy: true         # copy button on every prompt and command
+    code-line-numbers: false
     code-overflow: wrap
-    highlight-style: none
     embed-resources: true   # one self-contained HTML file, easy to share
 filters:
   - smu-header.lua          # adds the SMU logo and the step tracker
@@ -276,7 +276,7 @@ The first survey file lands. What's in it?
 ## Ask about the first file
 
 ::: {.prompt}
-```{.text}
+```{.default}
 Look at data/wvs-synthetic.csv. Tell me the number of rows and columns, the type of each column, the empty cells per column and in total, and any duplicate rows. Don't change any files.
 ```
 :::
@@ -379,7 +379,7 @@ The description matters most, because the agent reads it to decide whether the s
 ## Turn it into a skill
 
 ::: {.prompt}
-```{.text}
+```{.default}
 I'll need to do this for every new survey file. Turn it into a skill called data-profiler, saved inside this project. It should run a script, so the numbers come out the same every time, and save the report as a web page: reports/<file name>-report.html. Use only what is already installed on this laptop. Don't commit anything, I'll do that myself.
 ```
 :::
@@ -434,7 +434,7 @@ macOS: Cmd+Shift+. shows hidden folders in Finder. Windows: View > Show > Hidden
 Start a **new session**, so the agent has no memory of what you just did.
 
 ::: {.prompt}
-```{.text}
+```{.default}
 Profile data/wvs-synthetic.csv
 ```
 :::
@@ -519,7 +519,7 @@ Your team asks: "What does each column mean?"
 ## Add a data dictionary
 
 ::: {.prompt}
-```{.text}
+```{.default}
 Upgrade the data-profiler skill. Keep the current report, and also save a data dictionary as a Markdown file: reports/<file name>-dictionary.md. For each column, give the name, the data type, and the minimum and maximum if it is numeric, or the list of values if it is categorical. Treat ID columns as identifiers, with no range. Then run it on data/wvs-synthetic.csv.
 ```
 :::
@@ -552,7 +552,7 @@ Ask the room before you explain the tip. Postal codes and student numbers are ot
 ## The second file arrives
 
 ::: {.prompt}
-```{.text}
+```{.default}
 Run the data-profiler on data/wvs-synthetic-2.csv
 ```
 :::
@@ -584,7 +584,7 @@ The script did exactly what we asked. It takes a person who knows surveys to see
 ## Teach it what you know
 
 ::: {.prompt}
-```{.text}
+```{.default}
 In this survey, -1 (don't know) and -2 (no answer) mean the answer is missing. Update the skill to count these as missing, separately from empty cells. Leave them out of the ranges and the lists of values, and show the codes in the dictionary. Then re-run it on both files.
 ```
 :::
@@ -642,7 +642,7 @@ Someone says the dictionary is too long. What could go wrong?
 ## Ask for something vague
 
 ::: {.prompt}
-```{.text}
+```{.default}
 Change the skill so the data dictionary is shorter and punchier. Remove anything boring, then re-run it on both files.
 ```
 :::
