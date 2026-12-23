@@ -1,0 +1,932 @@
+---
+# How this file is organised
+#   # Title {.divider step="1"}   starts a step; the header tracker follows it
+#   ## Title                      one slide
+#   ::: {.prompt}                 something participants type to Claude or Codex
+#   ::: {.terminal}               a git command participants type themselves
+#   ::: {.notes}                  speaker notes (press S while presenting)
+
+title: "Agentic Workflow:<br>Vibe Coding and Version Control"
+pagetitle: "Agentic Workflow: Vibe Coding and Version Control"
+author:
+  - name: "Bella Ratmelia"
+    affiliations:
+      - "Senior Librarian (Research & Data Services), SMU Libraries"
+date: 2027-02-17
+date-format: "dddd, D MMMM YYYY[, 4:00 to 5:30 PM]"
+lang: en-GB
+title-slide-attributes:
+  #data-background-image: images/smu-cover.jpg
+  data-background-size: cover
+format:
+  revealjs:
+    theme: [default, smu.scss]
+    width: 1280
+    height: 720
+    margin: 0
+    center: false
+    slide-number: c
+    navigation-mode: linear
+    transition: none
+    controls: false
+    menu: false
+    pdf-max-pages-per-slide: 1
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: none
+    embed-resources: true   # one self-contained HTML file, easy to share
+filters:
+  - smu-header.lua          # adds the SMU logo and the step tracker
+---
+
+## Your task today
+
+::: {.big}
+You're a researcher who has been tasked to **check every survey file** your project receives, and to **document it** so that others can use it.
+:::
+
+The first file is in. More are coming.
+
+::: {.notes}
+**4:00, opening, 5 minutes in total.**
+
+Ask for a show of hands: who has inherited a dataset with no documentation?
+
+Then show the finished skill running on a survey file, before explaining anything. Have it open in another window.
+:::
+
+## By 5:30 PM, you will have
+
+::: {.flow}
+::: {}
+A skill
+
+Your AI agent can profile any survey file on request.
+:::
+::: {}
+A data dictionary
+
+Column name, data type, and range or list of values.
+:::
+::: {}
+Save points
+
+Every working version, kept in Git, with an undo.
+:::
+::: {.last}
+A shared repo
+
+All of it on GitHub, ready for your team.
+:::
+:::
+
+No coding background needed. You describe, the agent builds, **you check**.
+
+::: {.notes}
+This is the promise of the session. Come back to it on the "What you built" slide.
+:::
+
+## Agenda
+
+| Time | What we do | |
+|:-----|:-----------|:-----|
+| 4:05 | **Meet your agent** | Demo |
+| 4:15 | **Step 1:** Ask once | Hands-on |
+| 4:25 | **Step 2:** Make it reusable, *first save point* | Hands-on |
+| 4:45 | **Step 3:** Upgrade it, *second save point* | Hands-on |
+| 5:05 | **Step 4:** Break it, *then undo it* | Hands-on |
+| 5:15 | **Step 5:** Share it on GitHub | Hands-on |
+| 5:20 | Questions and feedback | Open |
+
+: {tbl-colwidths="[12,66,22]"}
+
+::: {.notes}
+Most of the time is vibe coding. Git appears only when we need it, like a seatbelt rather than a driving theory class.
+:::
+
+## Before we start
+
+::: {.columns}
+::: {.column width="58%"}
+::: {.checklist}
+- GitHub account, signed in on your browser
+- Git installed, with your name and email set
+- Claude Code or Codex installed and logged in
+- Python or R installed
+- Your copy of the template repo, in a folder called **my-data-profiler**
+:::
+
+Something missing? **Raise your hand now**, we'll fix it during the demo.
+:::
+::: {.column width="42%"}
+![](images/qr-slides.svg){width="250" fig-alt="QR code that opens the workshop slides at smu.sg/vibecoding"}
+
+[Slides: <https://smu.sg/vibecoding>]{.muted}
+:::
+:::
+
+::: {.notes}
+This is a practitioner-led sharing session, based on what I've learned from using these tools to support researchers at SMU. The tools change quickly, and some of you may know parts of them better than I do. Corrections and alternatives are welcome.
+
+Helpers: look for anyone without the template folder. Without it they can't start Step 1.
+:::
+
+# Meet your agent {.divider}
+
+::: {.when}
+4:05 PM, 10 minutes, demo
+:::
+
+::: {.story}
+Before you hand over the survey files, see how it works.
+:::
+
+## How is it different from web chat?
+
+| Web chat (Claude.ai, ChatGPT.com) | Agent (Claude Code, Codex) |
+|:----------------------------------|:---------------------------|
+| Sees what you paste or upload | Sees the files in your **project folder** |
+| Gives you text and code to copy back | **Creates and edits** the files itself |
+| You run the code | It **runs** the code, reads the error, tries again |
+| Good for questions and one-off answers | Good for work with several steps |
+
+::: {.tip}
+Web chat is a colleague on the phone. An agent is a colleague **sitting at your computer**, which is why permission and checking matter.
+:::
+
+::: {.notes}
+An agent is not automatically "better" than web chat. It has more access and more ability to act.
+:::
+
+## Vibe coding is a loop
+
+::: {.flow}
+::: {}
+1\. Describe
+
+Say what you want in plain words.
+:::
+::: {}
+2\. Let it act
+
+It reads, writes and runs files.
+:::
+::: {}
+3\. Check
+
+Compare with something you already know.
+:::
+::: {.last}
+4\. Repeat
+
+Say what is wrong. Go again.
+:::
+:::
+
+::: {.big}
+You don't need to read every line of code. You do need to **know what a right answer looks like**.
+:::
+
+::: {.notes}
+**Live demo on this slide.** Do one full loop on a small file, including a correction. Narrate what you check and why.
+
+Researchers are good at step 3. They know their data.
+:::
+
+## What makes a good prompt?
+
+| Part | Example |
+|:-----|:--------|
+| **Where to look** | Look at data/wvs-synthetic.csv. |
+| **What you want** | Tell me the number of rows and columns, the type of each column, the empty cells per column and in total, and any duplicate rows. |
+| **What to leave alone** | Don't change any files. |
+
+: {tbl-colwidths="[26,74]"}
+
+::: {.tip}
+Brief it like a new research assistant: capable, fast, and with **no idea what your project is about**.
+:::
+
+::: {.notes}
+This is the exact prompt for Step 1, taken apart. Participants type it in a few minutes.
+:::
+
+## Set these three before you type
+
+::: {.picker}
+::: {}
+Local
+
+It runs on your own computer, not in the cloud.
+:::
+::: {}
+my-data-profiler
+
+The folder it can see and change. Check this one twice.
+:::
+::: {}
+Manual
+
+It asks you before each edit or command.
+:::
+:::
+
+::: {.tip}
+In Codex, choose **Ask for approval** in place of Manual.
+:::
+
+::: {.notes}
+Show the three controls live in the app. They are labelled boxes here, not a screenshot.
+
+If you open the wrong folder, the agent can't find the data. This was the most likely thing to go wrong, so pause and check.
+:::
+
+## How much should it ask you?
+
+| Mode | What it does without asking | Today |
+|:-----|:----------------------------|:------|
+| **Manual** | Reads files | Step 1 |
+| **Accept edits** | Also edits files, and runs simple file commands | Steps 2 to 4 |
+| **Plan** | Researches, then shows you a plan first | When you're unsure |
+| **Auto** | Most things; a second check blocks risky actions | After today |
+| **Bypass permissions** | Nearly everything, with no check | Please don't |
+
+: {tbl-colwidths="[24,52,24]"}
+
+::: {.tip}
+In the terminal and VS Code, sessions now **start in Auto**. Press `Shift+Tab` to change it.
+:::
+
+::: {.notes}
+Checked against the Claude Code documentation on 22 December 2026: https://code.claude.com/docs/en/permission-modes. Check again the week before the session.
+
+Codex equivalents: Ask for approval, Approve for me, Full access.
+:::
+
+# Step 1: Ask once {.divider step="1"}
+
+::: {.when}
+4:15 PM, 10 minutes, hands-on
+:::
+
+::: {.story}
+The first survey file lands. What's in it?
+:::
+
+## Ask about the first file
+
+::: {.prompt}
+```{.text}
+Look at data/wvs-synthetic.csv. Tell me the number of rows and columns, the type of each column, the empty cells per column and in total, and any duplicate rows. Don't change any files.
+```
+:::
+
+While it works, watch **what it asks permission for**.
+
+Before you allow something, read it. Not sure? Ask: *"What does this command do?"*
+
+::: {.notes}
+The data is synthetic, modelled on the World Values Survey. It is safe to share.
+
+All prompts are also in PROMPTS.md in the template folder.
+:::
+
+## Did it get it right?
+
+::: {.stats}
+**9,329** rows
+
+**15** columns
+
+**885** empty cells
+
+**0** duplicate rows
+:::
+
+**Check it without the AI:** open the file in Excel. The last filled row should be 9,330, because row 1 is the header.
+
+::: {.tip}
+Different numbers? Tell the agent what you expected and ask it to **show how it counted**.
+:::
+
+[Most gaps: income_level (197), trust_people (139), importance_of_god (97)]{.muted}
+
+::: {.notes}
+Answer key, computed from the file itself: 885 empty cells are spread over 834 rows. Someone may report 834, which is a good moment to discuss "empty cells" against "rows with an empty cell".
+
+The answer key is only on the slides. It is not in the template repo, because the agent could read it there and repeat it.
+:::
+
+## It worked. So why not stop here?
+
+- More files are coming, and you'd have to **remember the prompt**
+- Ask twice, and you may get a **different format** each time
+- Your teammate would ask it **their own way**
+
+::: {.big}
+You don't want an answer. You want a **procedure**.
+:::
+
+::: {.notes}
+Bridge to Step 2. Ask two neighbours to compare their outputs. The numbers should match, the layout probably won't.
+:::
+
+# Step 2: Make it reusable {.divider step="2"}
+
+::: {.when}
+4:25 PM, 20 minutes, hands-on
+:::
+
+::: {.story}
+Turn the request into a skill that handles any file.
+:::
+
+## A skill is a recipe card for your agent
+
+::: {.columns}
+::: {.column width="46%"}
+You write the recipe once. The agent follows it every time.
+
+- **name**: what you call it
+- **description**: when to use it
+- **steps**: what to do
+
+It can also carry scripts and templates.
+:::
+::: {.column width="54%"}
+::: {.file}
+```{.text}
+---
+name: data-profiler
+description: Profile a survey data file.
+  Use when asked to profile, check or
+  document a CSV file.
+---
+
+1. Run the profiling script on the file.
+2. Save the report in reports/.
+3. Tell the user about anything unusual.
+```
+:::
+[A simplified SKILL.md. Yours will be longer.]{.muted}
+:::
+:::
+
+::: {.notes}
+The description matters most, because the agent reads it to decide whether the skill fits the request.
+:::
+
+## Turn it into a skill
+
+::: {.prompt}
+```{.text}
+I'll need to do this for every new survey file. Turn it into a skill called data-profiler, saved inside this project. It should run a script, so the numbers come out the same every time, and save the report as a web page: reports/<file name>-report.html. Use only what is already installed on this laptop. Don't commit anything, I'll do that myself.
+```
+:::
+
+Switch to **Accept edits** first, so it can write files without asking each time.
+
+::: {.tip}
+**Why a script?** An AI may answer differently each time. The same script on the same data gives the same numbers.
+:::
+
+::: {.notes}
+Reproducible means same data plus same code gives the same result, by anyone, later. The AI is not deterministic, so the reproducibility lives in the script.
+
+This takes a few minutes. Walk around while it runs.
+:::
+
+## What just appeared in your folder?
+
+::: {.columns}
+::: {.column width="54%"}
+::: {.file}
+```{.text}
+my-data-profiler/
+├── .claude/skills/data-profiler/
+│   ├── SKILL.md        <- the recipe
+│   └── (a script)      <- does the counting
+├── data/
+│   ├── wvs-synthetic.csv
+│   └── wvs-synthetic-2.csv
+└── reports/
+    └── wvs-synthetic-report.html
+```
+:::
+:::
+::: {.column width="46%"}
+Open **SKILL.md** and read it. It's plain English, and you can edit it.
+
+Using Codex? Your skill is in **.agents/skills/** instead.
+
+[Folder names that start with a dot may be hidden on your computer.]{.muted}
+:::
+:::
+
+::: {.notes}
+Script names differ from laptop to laptop. That's fine.
+
+macOS: Cmd+Shift+. shows hidden folders in Finder. Windows: View > Show > Hidden items.
+:::
+
+## Does it work on its own?
+
+Start a **new session**, so the agent has no memory of what you just did.
+
+::: {.prompt}
+```{.text}
+Profile data/wvs-synthetic.csv
+```
+:::
+
+1. Did it say it's using **data-profiler**?
+2. Does the report still say **885** empty cells?
+
+::: {.tip}
+Skill not picked up? Type `/data-profiler`, or `$data-profiler` in Codex. Still missing? Try `/reload-skills` in Claude Code.
+:::
+
+::: {.notes}
+Testing in a new session is the same idea as asking a colleague to follow your protocol without you in the room.
+
+Fallen behind? Unzip catch-up/after-step-2.zip from the template folder.
+:::
+
+## It works. Save this version!
+
+Think of Git as **packing boxes for a warehouse**.
+
+::: {.flow}
+::: {}
+Your files
+
+What you're working on
+:::
+::: {}
+`git add`
+
+Put them in the box
+:::
+::: {}
+`git commit`
+
+Seal the box and label it
+:::
+::: {.last}
+`git push`
+
+Send it to the warehouse, GitHub *(Step 5)*
+:::
+:::
+
+A sealed box is a **save point**. You can always come back to it, whatever the agent does next.
+
+::: {.notes}
+Git is the tool on your laptop. GitHub is the online place. A commit stays on your laptop until you push.
+
+This is all the Git theory we need today.
+:::
+
+## Your first save point
+
+::: {.terminal}
+```{.bash}
+git add .                                    # put everything in the box
+git commit -m "First working data-profiler"  # seal it and label it
+```
+:::
+
+**Do this one yourself**, so you know you have a version to come back to. In the Claude Code app, open the terminal with ``Ctrl+` ``.
+
+::: {.tip}
+Git asks **who you are**? See [When Git complains](#when-git-complains).
+:::
+
+::: {.notes}
+After today, it's fine to let the agent commit for you. If Claude commits, it may appear as a contributor on GitHub.
+:::
+
+# Step 3: Upgrade it {.divider step="3"}
+
+::: {.when}
+4:45 PM, 20 minutes, hands-on
+:::
+
+::: {.story}
+Your team asks: "What does each column mean?"
+:::
+
+## Add a data dictionary
+
+::: {.prompt}
+```{.text}
+Upgrade the data-profiler skill. Keep the current report, and also save a data dictionary as a Markdown file: reports/<file name>-dictionary.md. For each column, give the name, the data type, and the minimum and maximum if it is numeric, or the list of values if it is categorical. Treat ID columns as identifiers, with no range. Then run it on data/wvs-synthetic.csv.
+```
+:::
+
+Notice that we say what to **keep**, as well as what to add.
+
+::: {.notes}
+A skill grows the same way a protocol does: use it, find a gap, update it.
+:::
+
+## Check your dictionary
+
+| Column | Data type | Range or values |
+|:-------|:----------|:----------------|
+| respondent_id | Identifier | Not applicable |
+| age | Numeric | 16 to 90 |
+| life_satisfaction | Numeric | 1 to 10 |
+| income_level | Categorical | High, Low, Medium |
+
+[Four of the 15 columns. The file is reports/wvs-synthetic-dictionary.md]{.muted}
+
+::: {.tip}
+`respondent_id` is made of digits, so why no range? Its minimum and maximum **mean nothing**. You decide that, not the AI.
+:::
+
+::: {.notes}
+Ask the room before you explain the tip. Postal codes and student numbers are other good examples.
+:::
+
+## The second file arrives
+
+::: {.prompt}
+```{.text}
+Run the data-profiler on data/wvs-synthetic-2.csv
+```
+:::
+
+The report looks clean: only **14** empty cells in 3,012 rows. Now find this row in the dictionary:
+
+| Column | Data type | Range or values |
+|:-------|:----------|:----------------|
+| life_satisfaction | Numeric | **-2 to 10** |
+
+::: {.big}
+The scale runs from 1 to 10. **What went wrong?**
+:::
+
+::: {.notes}
+Second file key: 3,012 rows, 15 columns, 14 empty cells, 12 duplicate rows. Some tools count both copies and report 24 duplicates.
+
+Give them a minute with a neighbour. Someone with survey experience will spot it: -1 and -2 are codes for "don't know" and "no answer".
+
+The codes hide in text columns too: income_level lists -1 and -2 next to High, Low and Medium.
+
+An agent may spot the codes by itself. If so, ask the room: is it right for this survey, and who decides?
+
+An agent may also call the 1 to 10 scales categorical. Both are defensible; ask it to treat them as numeric to see the ranges.
+
+The script did exactly what we asked. It takes a person who knows surveys to see the problem.
+:::
+
+## Teach it what you know
+
+::: {.prompt}
+```{.text}
+In this survey, -1 (don't know) and -2 (no answer) mean the answer is missing. Update the skill to count these as missing, separately from empty cells. Leave them out of the ranges and the lists of values, and show the codes in the dictionary. Then re-run it on both files.
+```
+:::
+
+::: {.big}
+Your **domain knowledge** is now part of the skill. The next person doesn't need to know it.
+:::
+
+::: {.notes}
+This is the heart of the session. The agent supplies the code, the researcher supplies the knowledge.
+:::
+
+## Did the fix break anything?
+
+::: {.columns}
+::: {.column width="50%"}
+**Second file:** is it fixed?
+
+`life_satisfaction` should read **1 to 10**, and the report should count **414** missing codes.
+:::
+::: {.column width="50%"}
+**First file:** is it unchanged?
+
+It should still have **885** empty cells.
+:::
+:::
+
+Both correct? Save it.
+
+::: {.terminal}
+```{.bash}
+git add .
+git commit -m "Add data dictionary and missing codes"
+```
+:::
+
+::: {.notes}
+Second file: 14 empty cells plus 414 missing codes makes 428 missing in total.
+
+Always re-check the old case after a fix. Software people call this regression testing.
+
+Fallen behind? Unzip catch-up/after-step-3.zip.
+:::
+
+# Step 4: Break it {.divider step="4"}
+
+::: {.when}
+5:05 PM, 10 minutes, hands-on
+:::
+
+::: {.story}
+Someone says the dictionary is too long. What could go wrong?
+:::
+
+## Ask for something vague
+
+::: {.prompt}
+```{.text}
+Change the skill so the data dictionary is shorter and punchier. Remove anything boring, then re-run it on both files.
+```
+:::
+
+Then save it, **without checking**. We all do this at 5 PM.
+
+::: {.terminal}
+```{.bash}
+git add .
+git commit -m "Make the dictionary punchier"
+```
+:::
+
+::: {.notes}
+If time is short, demo this step instead of having everyone do it.
+
+They must commit, because git revert undoes a commit.
+:::
+
+## Now see what changed
+
+::: {.terminal}
+```{.bash}
+# - was removed, + was added. Press Q to leave.
+git diff HEAD~1 -- reports/wvs-synthetic-2-dictionary.md
+```
+:::
+
+::: {.columns}
+::: {.column width="62%"}
+**Before**
+
+| Column | Type | Range or values | Missing codes |
+|:--|:--|:--|:--|
+| age | Numeric | 16 to 88 | None |
+| life_satisfaction | Numeric | 1 to 10 | -1 (14), -2 (9) |
+:::
+::: {.column width="38%"}
+**After** (made-up example)
+
+*3,012 people. 15 columns. One survey.*
+
+- **age** (numeric)
+- **life_satisfaction** (numeric)
+:::
+:::
+
+::: {.tip}
+Could a teammate still use yours? "Boring" was the part **they needed**.
+:::
+
+::: {.notes}
+The example was written by hand, not produced by a live run. Replace it with a real one after the dry run.
+
+Results vary. Some people's agents will keep the ranges. That's a fair outcome too: ask whether they would have known without checking.
+
+In the diff, a minus sign means removed and a plus sign means added.
+
+The example's "3,012 people" is also wrong, because 12 rows are duplicates. Punchier, and less true.
+:::
+
+## Undo it with Git
+
+::: {.terminal}
+```{.bash}
+git log --oneline          # list your save points (press Q to leave)
+git revert --no-edit HEAD  # undo the latest one
+```
+:::
+
+```{=html}
+<svg class="timeline" viewBox="0 0 1180 190" role="img" aria-label="Four save points in a row: First working data-profiler, Add data dictionary, Make the dictionary punchier, and Revert, which restores the content of the second one.">
+  <line x1="120" y1="60" x2="1060" y2="60" stroke="#2a5a96" stroke-width="4"/>
+  <g fill="#2a5a96"><circle cx="120" cy="60" r="15"/><circle cx="433" cy="60" r="15"/><circle cx="1060" cy="60" r="15"/></g>
+  <circle cx="746" cy="60" r="15" fill="#f6f8fa" stroke="#51606f" stroke-width="4"/>
+  <g font-size="22" text-anchor="middle" fill="#1f2d3a">
+    <text x="120" y="110">First working</text><text x="120" y="138">data-profiler</text>
+    <text x="433" y="110">Add data dictionary</text><text x="433" y="138">and missing codes</text>
+    <text x="746" y="110">Make the dictionary</text><text x="746" y="138">punchier</text>
+    <text x="1060" y="110" font-weight="500">Revert</text><text x="1060" y="138">same as save point 2</text>
+  </g>
+</svg>
+```
+
+Nothing is erased. The mistake stays in your history, and so does the fix.
+
+::: {.notes}
+HEAD means "the latest save point". Open the dictionary again to confirm that the ranges are back.
+:::
+
+## Two kinds of undo
+
+| | `/rewind` in Claude Code | `git revert` |
+|:--|:--|:--|
+| **Like** | Ctrl+Z | Going back to a saved copy |
+| **Remembers** | Your recent prompts in one session | Every save point in the project |
+| **Misses** | Some changes made by commands | Anything you didn't commit |
+| **Shared** | No | Yes |
+
+: {tbl-colwidths="[24,38,38]"}
+
+::: {.tip}
+Use `/rewind` for "oops, not that". Use a commit for "**this version works**".
+:::
+
+::: {.notes}
+Claude Code's own documentation says checkpoints are not a replacement for version control: https://code.claude.com/docs/en/checkpointing
+:::
+
+# Step 5: Share it {.divider step="5"}
+
+::: {.when}
+5:15 PM, 5 minutes, hands-on
+:::
+
+::: {.story}
+Your team wants to use it too.
+:::
+
+## Send it to GitHub
+
+::: {.terminal}
+```{.bash}
+git push    # send all your save points to GitHub
+```
+:::
+
+Run `gh repo view --web` to open your repo in the browser, then find:
+
+1. the **skill** in `.claude/skills/data-profiler`
+2. the **data dictionary** in `reports`, which GitHub shows as a formatted page
+3. your **save points**, under Commits
+
+::: {.tip}
+Anyone who clones the repo **gets the skill too**. They can type "profile this file" and get the same check.
+:::
+
+::: {.notes}
+A browser window may ask them to sign in to GitHub on the first push.
+:::
+
+## Before you push, or borrow
+
+::: {.columns}
+::: {.column width="50%"}
+**Sharing yours**
+
+- Is there **confidential or identifiable data** in the folder?
+- Any passwords or API keys?
+- A deleted file still lives in your **history**
+
+List files that should never ship in `.gitignore`.
+:::
+::: {.column width="50%"}
+**Using someone else's**
+
+- A skill can run code with **your access**
+- **Read it before you run it**
+- Download only from people you trust
+
+Treat it like a browser extension.
+:::
+:::
+
+::: {.notes}
+Today's data is synthetic, so it's safe to push. Real survey data often isn't, even without names. Check your ethics approval and data management plan first.
+:::
+
+# Wrapping up {.divider}
+
+::: {.when}
+5:20 PM, 10 minutes
+:::
+
+::: {.story}
+Questions, late fixes and feedback.
+:::
+
+## What you built
+
+::: {.flow}
+::: {}
+Asked
+
+You briefed an agent, and checked it against known numbers.
+:::
+::: {}
+Packaged
+
+You turned a repeated task into a skill.
+:::
+::: {}
+Taught
+
+You added what you know about survey data.
+:::
+::: {.last}
+Protected
+
+You saved, undid and shared your work.
+:::
+:::
+
+::: {.big}
+Which task do **you** repeat every month? That's your next skill.
+:::
+
+::: {.notes}
+Invite two or three people to name the task. Suggestions if the room is quiet: cleaning interview transcripts, checking reference lists, formatting tables for a journal.
+:::
+
+## Please share your feedback {#feedback}
+
+::: {.big}
+[Feedback form link and QR code for 17 February go here]
+:::
+
+Two minutes now helps shape the next session.
+
+::: {.notes}
+TODO: add the new Qualtrics link.
+:::
+
+## Thank you! {.closing}
+
+Questions or follow-up? **bellar@smu.edu.sg**
+
+# Extra slides {.divider}
+
+::: {.when}
+For reference, not presented
+:::
+
+## When Git complains {#when-git-complains}
+
+| Git says | What to do |
+|:---------|:-----------|
+| "Please tell me who you are" | Run the two commands below, then commit again |
+| "not a git repository" | You're in the wrong folder. Open my-data-profiler first |
+| "nothing to commit" | Nothing has changed since your last save point |
+| The screen is stuck on a list | Press **Q** |
+
+: {tbl-colwidths="[36,64]"}
+
+::: {.terminal style="margin-top: 24px"}
+```{.bash}
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+:::
+
+## Git commands on one page {.dense}
+
+| Command | In plain words |
+|:--------|:---------------|
+| `git clone <url>` | Copy a whole warehouse, with its history, to your laptop |
+| `git status` | See what's packed and what's still on the floor |
+| `git add .` | Put all current changes in the box |
+| `git commit -m "label"` | Seal the box and label it |
+| `git log --oneline` | List your sealed boxes |
+| `git revert HEAD` | Undo the latest box, and keep the record |
+| `git push` | Send your boxes to GitHub |
+| `git pull` | Bring new boxes from GitHub to your laptop |
+
+: {tbl-colwidths="[34,66]"}
+
+## Using Codex today
+
+| | Claude Code | Codex |
+|:--|:--|:--|
+| **Ask me first** | Manual | Ask for approval |
+| **Project skills live in** | `.claude/skills/` | `.agents/skills/` |
+| **Run a skill by name** | `/data-profiler` | `$data-profiler` |
+
+The prompts and the Git commands are the same.
+
+::: {.notes}
+Checked on 22 December 2026: https://learn.chatgpt.com/docs/build-skills and https://learn.chatgpt.com/docs/permission-modes. The Codex app's default is "Approve for me" when nothing else is set.
+:::
+
+## If your agent mentions a branch
+
+- A **branch** is a safe parallel copy, where the agent can try things
+- A **pull request** asks to bring that copy back into your main version
+- **Look at the result first**, then approve the merge
+
+You won't need to create one today.

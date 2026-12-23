@@ -1,0 +1,10 @@
+# Build files Quarto recreates. index.html is kept on purpose, so GitHub Pages can serve it
+/.quarto/
+*_files/
+/*.pdf
+**/*.quarto_ipynb
+
+# System and editor junk
+.DS_Store
+.Rhistory
+.Rproj.user/
